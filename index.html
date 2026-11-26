@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quotex Pro Signals & Win Tracker</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131b31;
+      --card-2: #192440;
+      --text: #eef2ff;
+      --muted: #9aa7c7;
+      --accent: #3b82f6;
+      --win: #10b981;
+      --loss: #ef4444;
+      --pending: #f59e0b;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(180deg, #090d1a 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 60px;
+    }
+
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 20px 24px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      letter-spacing: 0.3px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .badge {
+      background: rgba(59, 130, 246, 0.15);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .stat-value {
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .win-text { color: var(--win); }
+    .loss-text { color: var(--loss); }
+    .pending-text { color: var(--pending); }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 22px;
+    }
+
+    .panel h2 {
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn-small {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-win {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-loss {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-del {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .pill-WIN {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+    }
+
+    .pill-LOSS {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+    }
+
+    .pill-PENDING {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .disclaimer {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      color: #fcd34d;
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>⚡ Quotex Signal Hub & Win Tracker</h1>
+        <p>Add trading signals, mark WIN / LOSS results, and automatically calculate win rate.</p>
+      </div>
+      <div class="badge">OTC & Live Market</div>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Signals</div>
+        <div class="stat-value" id="totalCount">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Wins</div>
+        <div class="stat-value win-text" id="winCount">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Losses</div>
+        <div class="stat-value loss-text" id="lossCount">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Win Rate</div>
+        <div class="stat-value win-text" id="winRate">0%</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>➕ Add New Signal</h2>
+      <form id="signalForm" class="form-grid">
+        <input type="text" id="pair" placeholder="Pair (e.g. EUR/USD OTC)" required />
+        <input type="text" id="time" placeholder="Entry Time (e.g. 21:05)" required />
+        <select id="timeframe">
+          <option value="M1 (1 Min)">M1 (1 Min)</option>
+          <option value="M2 (2 Min)">M2 (2 Min)</option>
+          <option value="M5 (5 Min)">M5 (5 Min)</option>
+        </select>
+        <select id="direction">
+          <option value="CALL (UP)">CALL (UP)</option>
+          <option value="PUT (DOWN)">PUT (DOWN)</option>
+        </select>
+        <select id="martingale">
+          <option value="No Martingale">No Martingale</option>
+          <option value="Max 1 Step">Max 1 Step</option>
+          <option value="Max 2 Steps">Max 2 Steps</option>
+        </select>
+        <button type="submit" class="btn-primary">Publish Signal</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>📊 Signal History & Win Results</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pair</th>
+              <th>Time</th>
+              <th>Timeframe</th>
+              <th>Direction</th>
+              <th>Martingale</th>
+              <th>Result</th>
+              <th>Mark Win / Loss</th>
+            </tr>
+          </thead>
+          <tbody id="signalTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="disclaimer">
+      <strong>Risk Disclaimer:</strong> Binary/digital options trading carries high financial risk. Signals shared here are for educational/informational purposes only. Always apply proper risk management.
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "quotex_signals_v1";
+
+    let signals = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [
+      {
+        id: 1,
+        pair: "EUR/USD (OTC)",
+        time: "20:45",
+        timeframe: "M1 (1 Min)",
+        direction: "CALL (UP)",
+        martingale: "Max 1 Step",
+        status: "WIN"
+      },
+      {
+        id: 2,
+        pair: "GBP/USD (OTC)",
+        time: "20:50",
+        timeframe: "M1 (1 Min)",
+        direction: "PUT (DOWN)",
+        martingale: "No Martingale",
+        status: "LOSS"
+      }
+    ];
+
+    function saveSignals() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(signals));
+    }
+
+    function updateStats() {
+      const total = signals.length;
+      const wins = signals.filter(s => s.status === "WIN").length;
+      const losses = signals.filter(s => s.status === "LOSS").length;
+      const closed = wins + losses;
+      const rate = closed > 0 ? ((wins / closed) * 100).toFixed(1) : "0";
+
+      document.getElementById("totalCount").textContent = total;
+      document.getElementById("winCount").textContent = wins;
+      document.getElementById("lossCount").textContent = losses;
+      document.getElementById("winRate").textContent = `${rate}%`;
+    }
+
+    function setStatus(id, newStatus) {
+      signals = signals.map(item =>
+        item.id === id ? { ...item, status: newStatus } : item
+      );
+      saveSignals();
+      render();
+    }
+
+    function deleteSignal(id) {
+      signals = signals.filter(item => item.id !== id);
+      saveSignals();
+      render();
+    }
+
+    function render() {
+      const tbody = document.getElementById("signalTableBody");
+      tbody.innerHTML = "";
+
+      if (signals.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#9aa7c7;">No signals added yet.</td></tr>`;
+        updateStats();
+        return;
+      }
+
+      signals.forEach(sig => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${sig.pair}</strong></td>
+          <td>${sig.time}</td>
+          <td>${sig.timeframe}</td>
+          <td>${sig.direction}</td>
+          <td>${sig.martingale}</td>
+          <td><span class="status-pill pill-${sig.status}">${sig.status}</span></td>
+          <td>
+            <div class="actions">
+              <button class="btn-small btn-win" onclick="setStatus(${sig.id}, 'WIN')">WIN</button>
+              <button class="btn-small btn-loss" onclick="setStatus(${sig.id}, 'LOSS')">LOSS</button>
+              <button class="btn-small btn-del" onclick="deleteSignal(${sig.id})">Delete</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      updateStats();
+    }
+
+    document.getElementById("signalForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const newSignal = {
+        id: Date.now(),
+        pair: document.getElementById("pair").value.trim(),
+        time: document.getElementById("time").value.trim(),
+        timeframe: document.getElementById("timeframe").value,
+        direction: document.getElementById("direction").value,
+        martingale: document.getElementById("martingale").value,
+        status: "PENDING"
+      };
+
+      signals.unshift(newSignal);
+      saveSignals();
+      render();
+      this.reset();
+    });
+
+    render();
+  </script>
+</body>
+  </html>
+  
